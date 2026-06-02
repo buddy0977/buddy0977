@@ -1,326 +1,481 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AIKR</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
-<style>
-  :root {
-    --bg: #0a0c10;
-    --surface: #111318;
-    --surface2: #181c24;
-    --border: #1e2330;
-    --accent: #00e5ff;
-    --accent2: #7c4dff;
-    --accent3: #00e676;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --code-bg: #0d1117;
-    --tag-bg: rgba(0,229,255,0.08);
-  }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    min-height: 100vh;
-    line-height: 1.6;
-  }
-  header {
-    padding: 48px 0 32px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-  header::before {
-    content: '';
-    position: absolute;
-    top: -80px; left: 50%; transform: translateX(-50%);
-    width: 700px; height: 300px;
-    background: radial-gradient(ellipse, rgba(0,229,255,0.07) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .exp-label {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--accent);
-    border: 1px solid rgba(0,229,255,0.3);
-    padding: 4px 14px;
-    border-radius: 2px;
-    margin-bottom: 16px;
-    background: var(--tag-bg);
-  }
-  h1 {
-    font-size: clamp(28px, 5vw, 52px);
-    font-weight: 800;
-    letter-spacing: -1px;
-    background: linear-gradient(135deg, #e2e8f0 30%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  header p {
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 10px;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 20px 40px;
-  }
-  nav a {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-decoration: none;
-    padding: 6px 16px;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    transition: all .2s;
-  }
-  nav a:hover { color: var(--accent); border-color: rgba(0,229,255,0.4); background: var(--tag-bg); }
-  main { max-width: 960px; margin: 0 auto; padding: 0 20px 80px; }
-  .section { margin-bottom: 64px; }
-  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
-  .section-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--accent);
-    background: var(--tag-bg);
-    border: 1px solid rgba(0,229,255,0.25);
-    padding: 3px 10px;
-    border-radius: 2px;
-    letter-spacing: 2px;
-    white-space: nowrap;
-  }
-  .section-title { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
-  .section-title span { color: var(--accent); }
-  .code-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .code-card-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px;
-    background: var(--surface2);
-    border-bottom: 1px solid var(--border);
-  }
-  .bar-dots { display: flex; gap: 6px; }
-  .bar-dots span { width: 10px; height: 10px; border-radius: 50%; }
-  .bar-dots .d1 { background: #ff5f57; }
-  .bar-dots .d2 { background: #ffbd2e; }
-  .bar-dots .d3 { background: #28ca41; }
-  .bar-lang {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .copy-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 1px;
-    color: var(--muted);
-    background: transparent;
-    border: 1px solid var(--border);
-    padding: 5px 12px;
-    border-radius: 3px;
-    cursor: pointer;
-    transition: all .2s;
-    user-select: none;
-  }
-  .copy-btn:hover { color: var(--accent); border-color: rgba(0,229,255,0.4); background: var(--tag-bg); }
-  .copy-btn.copied { color: var(--accent3); border-color: rgba(0,230,118,0.4); background: rgba(0,230,118,0.06); }
-  .copy-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  pre {
-    padding: 22px 20px;
-    overflow-x: auto;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    line-height: 1.75;
-    color: #abb2bf;
-    background: var(--code-bg);
-  }
-  .kw  { color: #c678dd; }
-  .pred{ color: #61afef; }
-  .atom{ color: #98c379; }
-  .var { color: #e06c75; }
-  .com { color: #5c6370; font-style: italic; }
-  .num { color: #d19a66; }
-  .op  { color: #56b6c2; }
-  .py-kw { color: #c678dd; }
-  .py-fn { color: #61afef; }
-  .py-str{ color: #98c379; }
-  .py-num{ color: #d19a66; }
-  .py-com{ color: #5c6370; font-style: italic; }
-  .py-op { color: #56b6c2; }
-  .py-bi { color: #e06c75; }
-  .queries-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--accent2);
-    margin: 20px 0 10px;
-    padding-left: 4px;
-  }
-  .query-list { display: flex; flex-direction: column; gap: 6px; }
-  .query-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent2);
-    padding: 9px 14px;
-    border-radius: 3px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12.5px;
-    color: #abb2bf;
-  }
-  .query-item .q-num { color: var(--accent2); font-weight: 700; min-width: 18px; }
-  .query-item .q-ans { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
-  .theory-wrap { margin-top: 20px; }
-  .accordion { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
-  .accordion-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 13px 18px;
-    background: var(--surface2);
-    cursor: pointer;
-    user-select: none;
-    transition: background .2s;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-  }
-  .accordion-header:hover { background: var(--border); }
-  .accordion-header .acc-icon {
-    width: 18px; height: 18px;
-    border: 1.5px solid var(--muted);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform .25s, border-color .2s;
-    flex-shrink: 0;
-  }
-  .accordion-header .acc-icon svg {
-    width: 9px; height: 9px;
-    fill: none; stroke: var(--muted); stroke-width: 2.5;
-    stroke-linecap: round; stroke-linejoin: round;
-    transition: stroke .2s;
-  }
-  .accordion-header.open .acc-icon { transform: rotate(180deg); border-color: var(--accent); }
-  .accordion-header.open .acc-icon svg { stroke: var(--accent); }
-  .acc-label { display: flex; align-items: center; gap: 10px; }
-  .acc-tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: var(--tag-bg);
-    border: 1px solid rgba(0,229,255,0.2);
-    padding: 2px 8px;
-    border-radius: 2px;
-  }
-  .accordion-body {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height .4s ease;
-    background: var(--surface);
-  }
-  .accordion-body.open { max-height: 800px; }
-  .theory-block {
-    padding: 22px 24px;
-  }
-  .theory-block p {
-    font-size: 14px;
-    color: #c0c8d8;
-    line-height: 1.85;
-    text-align: justify;
-  }
-  .theory-block p code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    background: rgba(0,229,255,0.07);
-    border: 1px solid rgba(0,229,255,0.15);
-    padding: 1px 5px;
-    border-radius: 3px;
-    color: var(--accent);
-  }
-  .divider {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--border), transparent);
-    margin: 56px 0;
-  }
-  footer {
-    text-align: center;
-    padding: 32px 20px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    border-top: 1px solid var(--border);
-  }
-  @media(max-width:600px) {
-    pre { font-size: 11.5px; }
-    .section-title { font-size: 18px; }
-  }
-</style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIKR</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0c10;
+        --surface: #111318;
+        --surface2: #181c24;
+        --border: #1e2330;
+        --accent: #00e5ff;
+        --accent2: #7c4dff;
+        --accent3: #00e676;
+        --text: #e2e8f0;
+        --muted: #64748b;
+        --code-bg: #0d1117;
+        --tag-bg: rgba(0, 229, 255, 0.08);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+      header {
+        padding: 48px 0 32px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      header::before {
+        content: "";
+        position: absolute;
+        top: -80px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 700px;
+        height: 300px;
+        background: radial-gradient(
+          ellipse,
+          rgba(0, 229, 255, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .exp-label {
+        display: inline-block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--accent);
+        border: 1px solid rgba(0, 229, 255, 0.3);
+        padding: 4px 14px;
+        border-radius: 2px;
+        margin-bottom: 16px;
+        background: var(--tag-bg);
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 52px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        background: linear-gradient(135deg, #e2e8f0 30%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      header p {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 10px;
+        font-family: "JetBrains Mono", monospace;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 20px 40px;
+      }
+      nav a {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 6px 16px;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        transition: all 0.2s;
+      }
+      nav a:hover {
+        color: var(--accent);
+        border-color: rgba(0, 229, 255, 0.4);
+        background: var(--tag-bg);
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 20px 80px;
+      }
+      .section {
+        margin-bottom: 64px;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .section-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--accent);
+        background: var(--tag-bg);
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        padding: 3px 10px;
+        border-radius: 2px;
+        letter-spacing: 2px;
+        white-space: nowrap;
+      }
+      .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+      }
+      .section-title span {
+        color: var(--accent);
+      }
+      .code-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .code-card-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar-dots {
+        display: flex;
+        gap: 6px;
+      }
+      .bar-dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .bar-dots .d1 {
+        background: #ff5f57;
+      }
+      .bar-dots .d2 {
+        background: #ffbd2e;
+      }
+      .bar-dots .d3 {
+        background: #28ca41;
+      }
+      .bar-lang {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .copy-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 1px;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--border);
+        padding: 5px 12px;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+      }
+      .copy-btn:hover {
+        color: var(--accent);
+        border-color: rgba(0, 229, 255, 0.4);
+        background: var(--tag-bg);
+      }
+      .copy-btn.copied {
+        color: var(--accent3);
+        border-color: rgba(0, 230, 118, 0.4);
+        background: rgba(0, 230, 118, 0.06);
+      }
+      .copy-btn svg {
+        width: 12px;
+        height: 12px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      pre {
+        padding: 22px 20px;
+        overflow-x: auto;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        line-height: 1.75;
+        color: #abb2bf;
+        background: var(--code-bg);
+      }
+      .kw {
+        color: #c678dd;
+      }
+      .pred {
+        color: #61afef;
+      }
+      .atom {
+        color: #98c379;
+      }
+      .var {
+        color: #e06c75;
+      }
+      .com {
+        color: #5c6370;
+        font-style: italic;
+      }
+      .num {
+        color: #d19a66;
+      }
+      .op {
+        color: #56b6c2;
+      }
+      .py-kw {
+        color: #c678dd;
+      }
+      .py-fn {
+        color: #61afef;
+      }
+      .py-str {
+        color: #98c379;
+      }
+      .py-num {
+        color: #d19a66;
+      }
+      .py-com {
+        color: #5c6370;
+        font-style: italic;
+      }
+      .py-op {
+        color: #56b6c2;
+      }
+      .py-bi {
+        color: #e06c75;
+      }
+      .queries-title {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--accent2);
+        margin: 20px 0 10px;
+        padding-left: 4px;
+      }
+      .query-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .query-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent2);
+        padding: 9px 14px;
+        border-radius: 3px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12.5px;
+        color: #abb2bf;
+      }
+      .query-item .q-num {
+        color: var(--accent2);
+        font-weight: 700;
+        min-width: 18px;
+      }
+      .query-item .q-ans {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      .theory-wrap {
+        margin-top: 20px;
+      }
+      .accordion {
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .accordion-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 18px;
+        background: var(--surface2);
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.2s;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+      .accordion-header:hover {
+        background: var(--border);
+      }
+      .accordion-header .acc-icon {
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid var(--muted);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          transform 0.25s,
+          border-color 0.2s;
+        flex-shrink: 0;
+      }
+      .accordion-header .acc-icon svg {
+        width: 9px;
+        height: 9px;
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: stroke 0.2s;
+      }
+      .accordion-header.open .acc-icon {
+        transform: rotate(180deg);
+        border-color: var(--accent);
+      }
+      .accordion-header.open .acc-icon svg {
+        stroke: var(--accent);
+      }
+      .acc-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .acc-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: var(--tag-bg);
+        border: 1px solid rgba(0, 229, 255, 0.2);
+        padding: 2px 8px;
+        border-radius: 2px;
+      }
+      .accordion-body {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+        background: var(--surface);
+      }
+      .accordion-body.open {
+        max-height: 800px;
+      }
+      .theory-block {
+        padding: 22px 24px;
+      }
+      .theory-block p {
+        font-size: 14px;
+        color: #c0c8d8;
+        line-height: 1.85;
+        text-align: justify;
+      }
+      .theory-block p code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        background: rgba(0, 229, 255, 0.07);
+        border: 1px solid rgba(0, 229, 255, 0.15);
+        padding: 1px 5px;
+        border-radius: 3px;
+        color: var(--accent);
+      }
+      .divider {
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--border),
+          transparent
+        );
+        margin: 56px 0;
+      }
+      footer {
+        text-align: center;
+        padding: 32px 20px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+      }
+      @media (max-width: 600px) {
+        pre {
+          font-size: 11.5px;
+        }
+        .section-title {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="exp-label">AIKR</div>
+      <!-- <h1>AI Lab Programs</h1> -->
+      <p>// Prolog · BFS · DFS · Hill Climbing · Genetic Algorithm</p>
+    </header>
 
-<header>
-  <div class="exp-label">AIKR</div>
-  <!-- <h1>AI Lab Programs</h1> -->
-  <p>// Prolog · BFS · DFS · Hill Climbing · Genetic Algorithm</p>
-</header>
+    <nav>
+      <a href="#family-tree">Family Tree</a>
+      <a href="#bfs">BFS</a>
+      <a href="#dfs">DFS</a>
+      <a href="#hill">Hill Climbing</a>
+      <a href="#genetic">Genetic Algorithm</a>
+    </nav>
 
-<nav>
-  <a href="#family-tree">Family Tree</a>
-  <a href="#bfs">BFS</a>
-  <a href="#dfs">DFS</a>
-  <a href="#hill">Hill Climbing</a>
-  <a href="#genetic">Genetic Algorithm</a>
-</nav>
-
-<main>
-
-  <!-- ====== 1. FAMILY TREE ====== -->
-  <section class="section" id="family-tree">
-    <div class="section-header">
-      <span class="section-num">01</span>
-      <h2 class="section-title">Family Tree <span>— Prolog</span></h2>
-    </div>
-    <div class="code-card">
-      <div class="code-card-bar">
-        <div class="bar-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
-        <span class="bar-lang">Prolog</span>
-        <button class="copy-btn" onclick="copyBlock('ft-block','ft-theory',this)">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-          Copy All
-        </button>
-      </div>
-      <pre id="ft-block"><span class="com">/* Facts */</span>
+    <main>
+      <!-- ====== 1. FAMILY TREE ====== -->
+      <section class="section" id="family-tree">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2 class="section-title">Family Tree <span>— Prolog</span></h2>
+        </div>
+        <div class="code-card">
+          <div class="code-card-bar">
+            <div class="bar-dots">
+              <span class="d1"></span><span class="d2"></span
+              ><span class="d3"></span>
+            </div>
+            <span class="bar-lang">Prolog</span>
+            <button
+              class="copy-btn"
+              onclick="copyBlock('ft-block', 'ft-theory', this)"
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              Copy All
+            </button>
+          </div>
+          <pre id="ft-block"><span class="com">/* Facts */</span>
 <span class="pred">parent_of</span>(<span class="atom">helen</span>, <span class="atom">lily</span>).
 <span class="pred">parent_of</span>(<span class="atom">oliver</span>, <span class="atom">james</span>).
 <span class="pred">parent_of</span>(<span class="atom">sophie</span>, <span class="atom">james</span>).
@@ -356,120 +511,286 @@
 
 <span class="pred">ancestor_of</span>(<span class="var">X</span>,<span class="var">Y</span>) <span class="op">:-</span> <span class="pred">parent_of</span>(<span class="var">X</span>,<span class="var">Y</span>).
 <span class="pred">ancestor_of</span>(<span class="var">X</span>,<span class="var">Y</span>) <span class="op">:-</span> <span class="pred">parent_of</span>(<span class="var">X</span>,<span class="var">Z</span>), <span class="pred">ancestor_of</span>(<span class="var">Z</span>,<span class="var">Y</span>).</pre>
-    </div>
-
-    <div style="margin-top:18px;">
-      <div class="queries-title">// Sample Queries</div>
-      <div class="query-list">
-        <div class="query-item"><span class="q-num">Q1</span><div><code>?- parent_of(lily, harry).</code><span class="q-ans">→ true. (Lily is a parent of Harry)</span></div></div>
-        <div class="query-item"><span class="q-num">Q2</span><div><code>?- grandfather_of(oliver, harry).</code><span class="q-ans">→ true. (Oliver → James → Harry)</span></div></div>
-        <div class="query-item"><span class="q-num">Q3</span><div><code>?- grandmother_of(X, harry).</code><span class="q-ans">→ X = helen ; X = sophie.</span></div></div>
-        <div class="query-item"><span class="q-num">Q4</span><div><code>?- ancestor_of(helen, harry).</code><span class="q-ans">→ true. (Helen → Lily → Harry)</span></div></div>
-        <div class="query-item"><span class="q-num">Q5</span><div><code>?- uncle_of(X, harry).</code><span class="q-ans">→ X = simon.</span></div></div>
-      </div>
-    </div>
-
-    <div class="theory-wrap">
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAcc(this)">
-          <span class="acc-label"><span class="acc-tag">Theory</span> Family Tree — Key Concepts</span>
-          <span class="acc-icon"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
         </div>
-        <div class="accordion-body" id="ft-theory">
-          <div class="theory-block">
-            <p>Prolog is a logic programming language in which a program consists of facts and rules that together form a knowledge base, queried through a built-in inference engine using backward chaining. Facts such as <code>parent_of(helen, lily)</code> assert unconditional ground truths, while rules use the <code>:-</code> operator (read as "if") to derive new relationships from existing ones. Variables in Prolog are uppercase identifiers like <code>X</code> and <code>Y</code>, which get unified — bound to actual values — during resolution, whereas lowercase atoms like <code>helen</code> represent fixed constants. Derived predicates like <code>father_of</code> and <code>mother_of</code> combine the base <code>parent_of</code> fact with gender checks, building more specific relationships from simpler ones. The <code>ancestor_of</code> rule demonstrates recursion: its base case matches a direct parent, and its recursive case chains through intermediate nodes, allowing Prolog to traverse arbitrarily long ancestry paths automatically. Multiple clauses for the same predicate, as seen in <code>sister_of</code>, represent disjunction — a sibling relationship is satisfied through either a shared father or a shared mother, and Prolog tries each clause in order via backtracking. The inequality constraint <code>\=</code> prevents trivial self-matches, ensuring a person cannot be their own sibling. The cut operator <code>!</code> in <code>aunt_of</code> prunes the search tree after the first valid answer is found, preventing duplicate results in cases where only one solution is needed. When querying something like <code>grandmother_of(X, harry)</code>, Prolog uses backtracking to systematically find and return all possible bindings of <code>X</code>, making it naturally suited for querying relational family databases.</p>
+
+        <div style="margin-top: 18px">
+          <div class="queries-title">// Sample Queries</div>
+          <div class="query-list">
+            <div class="query-item">
+              <span class="q-num">Q1</span>
+              <div>
+                <code>?- parent_of(lily, harry).</code
+                ><span class="q-ans">→ true. (Lily is a parent of Harry)</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q2</span>
+              <div>
+                <code>?- grandfather_of(oliver, harry).</code
+                ><span class="q-ans">→ true. (Oliver → James → Harry)</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q3</span>
+              <div>
+                <code>?- grandmother_of(X, harry).</code
+                ><span class="q-ans">→ X = helen ; X = sophie.</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q4</span>
+              <div>
+                <code>?- ancestor_of(helen, harry).</code
+                ><span class="q-ans">→ true. (Helen → Lily → Harry)</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q5</span>
+              <div>
+                <code>?- uncle_of(X, harry).</code
+                ><span class="q-ans">→ X = simon.</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <div class="divider"></div>
-
-  <!-- ====== 2. BFS ====== -->
-  <section class="section" id="bfs">
-    <div class="section-header">
-      <span class="section-num">02</span>
-      <h2 class="section-title">Breadth-First Search <span>— Prolog</span></h2>
-    </div>
-    <div class="code-card">
-      <div class="code-card-bar">
-        <div class="bar-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
-        <span class="bar-lang">Prolog</span>
-        <button class="copy-btn" onclick="copyBlock('bfs-block','bfs-theory',this)">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-          Copy All
-        </button>
-      </div>
-      <pre id="bfs-block"><span class="com">%connected(+Start, +Goal)</span>
-<span class="pred">connected</span>(<span class="num">1</span>,<span class="num">7</span>).   <span class="pred">connected</span>(<span class="num">1</span>,<span class="num">8</span>).   <span class="pred">connected</span>(<span class="num">1</span>,<span class="num">3</span>).
-<span class="pred">connected</span>(<span class="num">7</span>,<span class="num">4</span>).   <span class="pred">connected</span>(<span class="num">7</span>,<span class="num">20</span>).  <span class="pred">connected</span>(<span class="num">7</span>,<span class="num">17</span>).
-<span class="pred">connected</span>(<span class="num">8</span>,<span class="num">6</span>).   <span class="pred">connected</span>(<span class="num">3</span>,<span class="num">9</span>).   <span class="pred">connected</span>(<span class="num">3</span>,<span class="num">12</span>).
-<span class="pred">connected</span>(<span class="num">9</span>,<span class="num">19</span>).  <span class="pred">connected</span>(<span class="num">4</span>,<span class="num">42</span>).  <span class="pred">connected</span>(<span class="num">20</span>,<span class="num">28</span>).
-<span class="pred">connected</span>(<span class="num">17</span>,<span class="num">10</span>).
-
-<span class="pred">connected2</span>(<span class="var">X</span>,<span class="var">Y</span>) <span class="op">:-</span> <span class="pred">connected</span>(<span class="var">X</span>,<span class="var">Y</span>).
-<span class="pred">connected2</span>(<span class="var">X</span>,<span class="var">Y</span>) <span class="op">:-</span> <span class="pred">connected</span>(<span class="var">Y</span>,<span class="var">X</span>).
-
-<span class="pred">next_node</span>(<span class="var">Current</span>, <span class="var">Next</span>, <span class="var">Path</span>) <span class="op">:-</span>
-    <span class="pred">connected2</span>(<span class="var">Current</span>, <span class="var">Next</span>),
-    <span class="kw">not</span>(<span class="pred">member</span>(<span class="var">Next</span>, <span class="var">Path</span>)).
-
-<span class="pred">breadth_first</span>(<span class="var">Goal</span>, <span class="var">Goal</span>, <span class="var">_</span>, [<span class="var">Goal</span>]).
-<span class="pred">breadth_first</span>(<span class="var">Start</span>, <span class="var">Goal</span>, <span class="var">Visited</span>, <span class="var">Path</span>) <span class="op">:-</span>
-    <span class="pred">findall</span>(<span class="var">X</span>,
-        (<span class="pred">connected2</span>(<span class="var">X</span>,<span class="var">Start</span>), <span class="kw">not</span>(<span class="pred">member</span>(<span class="var">X</span>,<span class="var">Visited</span>))),
-        [<span class="var">T</span>|<span class="var">Extend</span>]),
-    <span class="pred">write</span>(<span class="var">Visited</span>), <span class="pred">nl</span>,
-    <span class="pred">append</span>(<span class="var">Visited</span>, [<span class="var">T</span>|<span class="var">Extend</span>], <span class="var">Visited2</span>),
-    <span class="pred">append</span>(<span class="var">Path</span>, [<span class="var">T</span>|<span class="var">Extend</span>], [<span class="var">Next</span>|<span class="var">Path2</span>]),
-    <span class="pred">breadth_first</span>(<span class="var">Next</span>, <span class="var">Goal</span>, <span class="var">Visited2</span>, <span class="var">Path2</span>).</pre>
-    </div>
-
-    <div style="margin-top:18px;">
-      <div class="queries-title">// Sample Queries</div>
-      <div class="query-list">
-        <div class="query-item"><span class="q-num">Q1</span><div><code>?- breadth_first(1, 28, [1], Path).</code><span class="q-ans">→ Finds shortest path from node 1 to node 28</span></div></div>
-        <div class="query-item"><span class="q-num">Q2</span><div><code>?- connected2(7, X).</code><span class="q-ans">→ X = 1 ; X = 4 ; X = 20 ; X = 17.</span></div></div>
-        <div class="query-item"><span class="q-num">Q3</span><div><code>?- breadth_first(1, 42, [1], Path).</code><span class="q-ans">→ Path goes 1 → 7 → 4 → 42</span></div></div>
-        <div class="query-item"><span class="q-num">Q4</span><div><code>?- next_node(3, X, [1,3]).</code><span class="q-ans">→ X = 9 ; X = 12.</span></div></div>
-        <div class="query-item"><span class="q-num">Q5</span><div><code>?- breadth_first(1, 19, [1], Path).</code><span class="q-ans">→ Path: 1 → 3 → 9 → 19</span></div></div>
-      </div>
-    </div>
-
-    <div class="theory-wrap">
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAcc(this)">
-          <span class="acc-label"><span class="acc-tag">Theory</span> BFS — Key Concepts</span>
-          <span class="acc-icon"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
-        </div>
-        <div class="accordion-body" id="bfs-theory">
-          <div class="theory-block">
-            <p>Breadth-First Search (BFS) is a graph traversal algorithm that explores nodes level by level, visiting all nodes at depth 1 before any node at depth 2, ensuring the shortest path is found in an unweighted graph. In this Prolog implementation, the graph is defined using <code>connected</code> facts that represent one-directional edges, and the <code>connected2</code> predicate makes the graph bidirectional by providing two clauses — one matching the original direction and one reversing the arguments. The core of the BFS expansion step is <code>findall/3</code>, which collects all unvisited neighbours of the current node into a single list in one call, effectively simulating the queue-filling operation performed at each level. The <code>Visited</code> list acts as the explored set, and the <code>not(member(X, Visited))</code> check ensures no node is processed more than once, preventing infinite loops in cyclic graphs. The base case <code>breadth_first(Goal, Goal, _, [Goal])</code> terminates the recursion cleanly when the current node matches the goal, at which point the path list is returned and the recursion unwinds. The <code>next_node</code> predicate provides a helper for checking valid unvisited transitions from any given node, useful for testing graph connectivity independently. The <code>append/3</code> predicate serves a dual role: it merges the current visited set with newly discovered neighbours to form <code>Visited2</code>, and simultaneously manages the traversal queue by appending new nodes to the path. BFS requires O(b<sup>d</sup>) space where b is the branching factor and d is the solution depth, making it more memory-intensive than DFS, but this cost guarantees optimality. The <code>write(Visited)</code> call at each recursive step prints the visited list at each expansion stage, making the level-by-level progress of the algorithm visible during execution.</p>
+        <div class="theory-wrap">
+          <div class="accordion">
+            <div class="accordion-header" onclick="toggleAcc(this)">
+              <span class="acc-label"
+                ><span class="acc-tag">Theory</span> Family Tree — Key
+                Concepts</span
+              >
+              <span class="acc-icon"
+                ><svg viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" /></svg
+              ></span>
+            </div>
+            <div class="accordion-body" id="ft-theory">
+              <div class="theory-block">
+                <p>
+                  Prolog is a logic programming language in which a program
+                  consists of facts and rules that together form a knowledge
+                  base, queried through a built-in inference engine using
+                  backward chaining. Facts such as
+                  <code>parent_of(helen, lily)</code> assert unconditional
+                  ground truths, while rules use the <code>:-</code> operator
+                  (read as "if") to derive new relationships from existing ones.
+                  Variables in Prolog are uppercase identifiers like
+                  <code>X</code> and <code>Y</code>, which get unified — bound
+                  to actual values — during resolution, whereas lowercase atoms
+                  like <code>helen</code> represent fixed constants. Derived
+                  predicates like <code>father_of</code> and
+                  <code>mother_of</code> combine the base
+                  <code>parent_of</code> fact with gender checks, building more
+                  specific relationships from simpler ones. The
+                  <code>ancestor_of</code> rule demonstrates recursion: its base
+                  case matches a direct parent, and its recursive case chains
+                  through intermediate nodes, allowing Prolog to traverse
+                  arbitrarily long ancestry paths automatically. Multiple
+                  clauses for the same predicate, as seen in
+                  <code>sister_of</code>, represent disjunction — a sibling
+                  relationship is satisfied through either a shared father or a
+                  shared mother, and Prolog tries each clause in order via
+                  backtracking. The inequality constraint
+                  <code>\=</code> prevents trivial self-matches, ensuring a
+                  person cannot be their own sibling. The cut operator
+                  <code>!</code> in <code>aunt_of</code> prunes the search tree
+                  after the first valid answer is found, preventing duplicate
+                  results in cases where only one solution is needed. When
+                  querying something like <code>grandmother_of(X, harry)</code>,
+                  Prolog uses backtracking to systematically find and return all
+                  possible bindings of <code>X</code>, making it naturally
+                  suited for querying relational family databases.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <div class="divider"></div>
+      <div class="divider"></div>
 
-  <!-- ====== 3. DFS ====== -->
-  <section class="section" id="dfs">
-    <div class="section-header">
-      <span class="section-num">03</span>
-      <h2 class="section-title">Depth-First Search <span>— Prolog</span></h2>
-    </div>
-    <div class="code-card">
-      <div class="code-card-bar">
-        <div class="bar-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
-        <span class="bar-lang">Prolog</span>
-        <button class="copy-btn" onclick="copyBlock('dfs-block','dfs-theory',this)">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-          Copy All
-        </button>
-      </div>
-      <pre id="dfs-block"><span class="pred">solve</span>(<span class="var">Node</span>, <span class="var">Solution</span>) <span class="op">:-</span>
+      <!-- ====== 2. BFS ====== -->
+      <section class="section" id="bfs">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2 class="section-title">
+            Breadth-First Search <span>— Prolog</span>
+          </h2>
+        </div>
+        <div class="code-card">
+          <div class="code-card-bar">
+            <div class="bar-dots">
+              <span class="d1"></span><span class="d2"></span
+              ><span class="d3"></span>
+            </div>
+            <span class="bar-lang">Prolog</span>
+            <button
+              class="copy-btn"
+              onclick="copyBlock('bfs-block', 'bfs-theory', this)"
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              Copy All
+            </button>
+          </div>
+          <pre
+            id="bfs-block"
+          ><span class="pred">edge</span>(<span class="atom">a</span>,<span class="atom">b</span>).
+<span class="pred">edge</span>(<span class="atom">a</span>,<span class="atom">c</span>).
+<span class="pred">edge</span>(<span class="atom">b</span>,<span class="atom">d</span>).
+<span class="pred">edge</span>(<span class="atom">b</span>,<span class="atom">e</span>).
+<span class="pred">edge</span>(<span class="atom">c</span>,<span class="atom">f</span>).
+<span class="pred">edge</span>(<span class="atom">e</span>,<span class="atom">g</span>).
+
+<span class="pred">bfs</span>(<span class="var">Start</span>, <span class="var">Goal</span>, <span class="var">Path</span>) <span class="op">:-</span>
+    <span class="pred">bfs_queue</span>([[<span class="var">Start</span>]], <span class="var">Goal</span>, <span class="var">RevPath</span>),
+    <span class="pred">reverse</span>(<span class="var">RevPath</span>, <span class="var">Path</span>).
+
+<span class="pred">bfs_queue</span>([[<span class="var">Goal</span> | <span class="var">Rest</span>] | _], <span class="var">Goal</span>, [<span class="var">Goal</span> | <span class="var">Rest</span>]).
+<span class="pred">bfs_queue</span>([[<span class="var">Current</span> | <span class="var">Rest</span>] | <span class="var">Others</span>], <span class="var">Goal</span>, <span class="var">Path</span>) <span class="op">:-</span>
+    <span class="pred">findall</span>([<span class="var">Next</span>,<span class="var">Current</span> | <span class="var">Rest</span>],
+        (
+            <span class="pred">edge</span>(<span class="var">Current</span>, <span class="var">Next</span>),
+            <span class="op"></span> <span class="pred">member</span>(<span class="var">Next</span>, [<span class="var">Current</span> | <span class="var">Rest</span>])
+        ),
+        <span class="var">NewPaths</span>),
+    <span class="pred">append</span>(<span class="var">Others</span>, <span class="var">NewPaths</span>, <span class="var">UpdatedQueue</span>),
+    <span class="pred">bfs_queue</span>(<span class="var">UpdatedQueue</span>, <span class="var">Goal</span>, <span class="var">Path</span>).</pre>
+        </div>
+
+        <div style="margin-top: 18px">
+          <div class="queries-title">// Sample Queries</div>
+          <div class="query-list">
+            <div class="query-item">
+              <span class="q-num">Q1</span>
+              <div>
+                <code>?- breadth_first(1, 28, [1], Path).</code
+                ><span class="q-ans"
+                  >→ Finds shortest path from node 1 to node 28</span
+                >
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q2</span>
+              <div>
+                <code>?- connected2(7, X).</code
+                ><span class="q-ans">→ X = 1 ; X = 4 ; X = 20 ; X = 17.</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q3</span>
+              <div>
+                <code>?- breadth_first(1, 42, [1], Path).</code
+                ><span class="q-ans">→ Path goes 1 → 7 → 4 → 42</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q4</span>
+              <div>
+                <code>?- next_node(3, X, [1,3]).</code
+                ><span class="q-ans">→ X = 9 ; X = 12.</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q5</span>
+              <div>
+                <code>?- breadth_first(1, 19, [1], Path).</code
+                ><span class="q-ans">→ Path: 1 → 3 → 9 → 19</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theory-wrap">
+          <div class="accordion">
+            <div class="accordion-header" onclick="toggleAcc(this)">
+              <span class="acc-label"
+                ><span class="acc-tag">Theory</span> BFS — Key Concepts</span
+              >
+              <span class="acc-icon"
+                ><svg viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" /></svg
+              ></span>
+            </div>
+            <div class="accordion-body" id="bfs-theory">
+              <div class="theory-block">
+                <p>
+                  Breadth-First Search (BFS) is a graph traversal algorithm that
+                  explores nodes level by level, visiting all nodes at depth 1
+                  before any node at depth 2, ensuring the shortest path is
+                  found in an unweighted graph. In this Prolog implementation,
+                  the graph is defined using <code>connected</code> facts that
+                  represent one-directional edges, and the
+                  <code>connected2</code> predicate makes the graph
+                  bidirectional by providing two clauses — one matching the
+                  original direction and one reversing the arguments. The core
+                  of the BFS expansion step is <code>findall/3</code>, which
+                  collects all unvisited neighbours of the current node into a
+                  single list in one call, effectively simulating the
+                  queue-filling operation performed at each level. The
+                  <code>Visited</code> list acts as the explored set, and the
+                  <code>not(member(X, Visited))</code> check ensures no node is
+                  processed more than once, preventing infinite loops in cyclic
+                  graphs. The base case
+                  <code>breadth_first(Goal, Goal, _, [Goal])</code> terminates
+                  the recursion cleanly when the current node matches the goal,
+                  at which point the path list is returned and the recursion
+                  unwinds. The <code>next_node</code> predicate provides a
+                  helper for checking valid unvisited transitions from any given
+                  node, useful for testing graph connectivity independently. The
+                  <code>append/3</code> predicate serves a dual role: it merges
+                  the current visited set with newly discovered neighbours to
+                  form <code>Visited2</code>, and simultaneously manages the
+                  traversal queue by appending new nodes to the path. BFS
+                  requires O(b<sup>d</sup>) space where b is the branching
+                  factor and d is the solution depth, making it more
+                  memory-intensive than DFS, but this cost guarantees
+                  optimality. The <code>write(Visited)</code> call at each
+                  recursive step prints the visited list at each expansion
+                  stage, making the level-by-level progress of the algorithm
+                  visible during execution.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ====== 3. DFS ====== -->
+      <section class="section" id="dfs">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2 class="section-title">
+            Depth-First Search <span>— Prolog</span>
+          </h2>
+        </div>
+        <div class="code-card">
+          <div class="code-card-bar">
+            <div class="bar-dots">
+              <span class="d1"></span><span class="d2"></span
+              ><span class="d3"></span>
+            </div>
+            <span class="bar-lang">Prolog</span>
+            <button
+              class="copy-btn"
+              onclick="copyBlock('dfs-block', 'dfs-theory', this)"
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              Copy All
+            </button>
+          </div>
+          <pre
+            id="dfs-block"
+          ><span class="pred">solve</span>(<span class="var">Node</span>, <span class="var">Solution</span>) <span class="op">:-</span>
     <span class="pred">depthfirst</span>([], <span class="var">Node</span>, <span class="var">Solution</span>).
 
 <span class="pred">depthfirst</span>(<span class="var">Path</span>, <span class="var">Node</span>, [<span class="var">Node</span> | <span class="var">Path</span>]) <span class="op">:-</span>
@@ -493,52 +814,134 @@
 <span class="pred">s</span>(<span class="atom">b</span>,<span class="atom">d</span>).    <span class="pred">s</span>(<span class="atom">b</span>,<span class="atom">e</span>).
 <span class="pred">s</span>(<span class="atom">c</span>,<span class="atom">f</span>).    <span class="pred">s</span>(<span class="atom">c</span>,<span class="atom">g</span>).
 <span class="pred">s</span>(<span class="atom">d</span>,<span class="atom">h</span>).    <span class="pred">s</span>(<span class="atom">e</span>,<span class="atom">i</span>).    <span class="pred">s</span>(<span class="atom">e</span>,<span class="atom">j</span>).</pre>
-    </div>
-
-    <div style="margin-top:18px;">
-      <div class="queries-title">// Sample Queries</div>
-      <div class="query-list">
-        <div class="query-item"><span class="q-num">Q1</span><div><code>?- solve(a, Solution).</code><span class="q-ans">→ Solution = [f, c, a]</span></div></div>
-        <div class="query-item"><span class="q-num">Q2</span><div><code>?- depthfirst2(a, Path, 3).</code><span class="q-ans">→ Path = [a, b, d, h] or [a, c, f]</span></div></div>
-        <div class="query-item"><span class="q-num">Q3</span><div><code>?- goal(X).</code><span class="q-ans">→ X = f ; X = j.</span></div></div>
-        <div class="query-item"><span class="q-num">Q4</span><div><code>?- depthfirst([], a, Sol).</code><span class="q-ans">→ Sol = [f, c, a]</span></div></div>
-        <div class="query-item"><span class="q-num">Q5</span><div><code>?- depthfirst2(a, Path, 4).</code><span class="q-ans">→ Path = [a, b, e, j]</span></div></div>
-      </div>
-    </div>
-
-    <div class="theory-wrap">
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAcc(this)">
-          <span class="acc-label"><span class="acc-tag">Theory</span> DFS — Key Concepts</span>
-          <span class="acc-icon"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
         </div>
-        <div class="accordion-body" id="dfs-theory">
-          <div class="theory-block">
-            <p>Depth-First Search (DFS) is a graph traversal strategy that explores as deep as possible along each branch before backtracking to try alternative paths, and in Prolog it maps directly onto the language's own recursive and backtracking execution model. The state-space is defined purely through the <code>s/2</code> successor relation and the <code>goal/1</code> predicate, making the search algorithm completely problem-independent — only these two predicates need to change for a different problem. The <code>solve/2</code> predicate acts as a clean public interface, initialising the visited path as an empty list and delegating all work to <code>depthfirst/3</code>, which carries the accumulator. The <code>Path</code> accumulator records all nodes on the current active branch, and the check <code>\+ member(Node1, Path)</code> ensures the algorithm never re-enters a node already on the path, preventing infinite loops in cyclic graphs. DFS has O(b·m) space complexity, where b is the branching factor and m is the maximum depth, making it far more memory-efficient than BFS since only the nodes on the current path are held in memory at any time. The depth-limited variant <code>depthfirst2</code> adds a <code>Maxdepth</code> counter that decrements with each recursive call; when it reaches zero the branch is abandoned, preventing the algorithm from descending into arbitrarily deep or infinite paths. This depth-limited DFS is the building block of Iterative Deepening DFS (IDDFS), which repeatedly runs depth-limited searches with increasing limits to achieve BFS-level completeness with DFS-level memory usage. In this program two goal states <code>f</code> and <code>j</code> are defined, so the same search infrastructure can find either goal depending on which is encountered first in the tree traversal. Without both the visited-node check and an optional depth cap, DFS would be incomplete and potentially non-terminating on graphs with cycles or infinite branches.</p>
+
+        <div style="margin-top: 18px">
+          <div class="queries-title">// Sample Queries</div>
+          <div class="query-list">
+            <div class="query-item">
+              <span class="q-num">Q1</span>
+              <div>
+                <code>?- solve(a, Solution).</code
+                ><span class="q-ans">→ Solution = [f, c, a]</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q2</span>
+              <div>
+                <code>?- depthfirst2(a, Path, 3).</code
+                ><span class="q-ans">→ Path = [a, b, d, h] or [a, c, f]</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q3</span>
+              <div>
+                <code>?- goal(X).</code
+                ><span class="q-ans">→ X = f ; X = j.</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q4</span>
+              <div>
+                <code>?- depthfirst([], a, Sol).</code
+                ><span class="q-ans">→ Sol = [f, c, a]</span>
+              </div>
+            </div>
+            <div class="query-item">
+              <span class="q-num">Q5</span>
+              <div>
+                <code>?- depthfirst2(a, Path, 4).</code
+                ><span class="q-ans">→ Path = [a, b, e, j]</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <div class="divider"></div>
+        <div class="theory-wrap">
+          <div class="accordion">
+            <div class="accordion-header" onclick="toggleAcc(this)">
+              <span class="acc-label"
+                ><span class="acc-tag">Theory</span> DFS — Key Concepts</span
+              >
+              <span class="acc-icon"
+                ><svg viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" /></svg
+              ></span>
+            </div>
+            <div class="accordion-body" id="dfs-theory">
+              <div class="theory-block">
+                <p>
+                  Depth-First Search (DFS) is a graph traversal strategy that
+                  explores as deep as possible along each branch before
+                  backtracking to try alternative paths, and in Prolog it maps
+                  directly onto the language's own recursive and backtracking
+                  execution model. The state-space is defined purely through the
+                  <code>s/2</code> successor relation and the
+                  <code>goal/1</code> predicate, making the search algorithm
+                  completely problem-independent — only these two predicates
+                  need to change for a different problem. The
+                  <code>solve/2</code> predicate acts as a clean public
+                  interface, initialising the visited path as an empty list and
+                  delegating all work to <code>depthfirst/3</code>, which
+                  carries the accumulator. The <code>Path</code> accumulator
+                  records all nodes on the current active branch, and the check
+                  <code>\+ member(Node1, Path)</code> ensures the algorithm
+                  never re-enters a node already on the path, preventing
+                  infinite loops in cyclic graphs. DFS has O(b·m) space
+                  complexity, where b is the branching factor and m is the
+                  maximum depth, making it far more memory-efficient than BFS
+                  since only the nodes on the current path are held in memory at
+                  any time. The depth-limited variant
+                  <code>depthfirst2</code> adds a <code>Maxdepth</code> counter
+                  that decrements with each recursive call; when it reaches zero
+                  the branch is abandoned, preventing the algorithm from
+                  descending into arbitrarily deep or infinite paths. This
+                  depth-limited DFS is the building block of Iterative Deepening
+                  DFS (IDDFS), which repeatedly runs depth-limited searches with
+                  increasing limits to achieve BFS-level completeness with
+                  DFS-level memory usage. In this program two goal states
+                  <code>f</code> and <code>j</code> are defined, so the same
+                  search infrastructure can find either goal depending on which
+                  is encountered first in the tree traversal. Without both the
+                  visited-node check and an optional depth cap, DFS would be
+                  incomplete and potentially non-terminating on graphs with
+                  cycles or infinite branches.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-  <!-- ====== 4. HILL CLIMBING ====== -->
-  <section class="section" id="hill">
-    <div class="section-header">
-      <span class="section-num">04</span>
-      <h2 class="section-title">Hill Climbing <span>— Python</span></h2>
-    </div>
-    <div class="code-card">
-      <div class="code-card-bar">
-        <div class="bar-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
-        <span class="bar-lang">Python</span>
-        <button class="copy-btn" onclick="copyBlock('hc-block','hc-theory',this)">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-          Copy All
-        </button>
-      </div>
-      <pre id="hc-block"><span class="py-kw">def</span> <span class="py-fn">f</span>(x):
+      <div class="divider"></div>
+
+      <!-- ====== 4. HILL CLIMBING ====== -->
+      <section class="section" id="hill">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2 class="section-title">Hill Climbing <span>— Python</span></h2>
+        </div>
+        <div class="code-card">
+          <div class="code-card-bar">
+            <div class="bar-dots">
+              <span class="d1"></span><span class="d2"></span
+              ><span class="d3"></span>
+            </div>
+            <span class="bar-lang">Python</span>
+            <button
+              class="copy-btn"
+              onclick="copyBlock('hc-block', 'hc-theory', this)"
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              Copy All
+            </button>
+          </div>
+          <pre
+            id="hc-block"
+          ><span class="py-kw">def</span> <span class="py-fn">f</span>(x):
     <span class="py-kw">return</span> -x*x + <span class="py-num">5</span>
 
 x = <span class="py-num">2.0</span>
@@ -563,41 +966,91 @@ iterations = <span class="py-num">0</span>
 
 <span class="py-fn">print</span>(<span class="py-str">"Best solution ="</span>, x)
 <span class="py-fn">print</span>(<span class="py-str">"Maximum value ="</span>, <span class="py-fn">round</span>(<span class="py-fn">f</span>(x), <span class="py-num">4</span>))</pre>
-    </div>
-
-    <div class="theory-wrap">
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAcc(this)">
-          <span class="acc-label"><span class="acc-tag">Theory</span> Hill Climbing — Key Concepts</span>
-          <span class="acc-icon"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
         </div>
-        <div class="accordion-body" id="hc-theory">
-          <div class="theory-block">
-            <p>Hill Climbing is a local search optimisation algorithm that starts from an initial solution and iteratively moves to the neighbouring state with the highest objective value, continuing until no neighbour offers improvement. It belongs to the family of greedy algorithms because it always commits to the best immediate move without any lookahead or memory of previously visited states. The objective function in this program is <code>f(x) = -x² + 5</code>, a downward-opening parabola with a single global maximum at x = 0 where f(0) = 5, making it an ideal and easily verifiable test case. At each iteration, two candidate neighbours are evaluated — <code>x - step</code> (left) and <code>x + step</code> (right) — and the algorithm moves to whichever improves the function value; if neither does, it concludes that a local optimum has been reached and terminates early via <code>break</code>. The step size of 0.1 controls the balance between precision and speed: a larger step covers the search space faster but may overshoot the exact peak, while a smaller step gives finer resolution at the cost of more iterations. A key limitation of Hill Climbing is that it can permanently get stuck at local maxima, plateaus, or ridges in more complex multi-modal functions, since it has no mechanism to escape once no immediate improvement is visible. In this specific case the function has only one peak so the algorithm always converges to the global optimum, but this would not be guaranteed on a function with multiple local maxima. The near-zero floating-point check <code>abs(x) &lt; 1e-10</code> handles the fact that repeated floating-point arithmetic may leave x as a very small non-zero number rather than exactly 0.0, snapping it to the true optimum for clean output. Variants such as Stochastic Hill Climbing, Random-Restart Hill Climbing, and Simulated Annealing were developed to overcome the local-maxima problem by introducing randomness, multiple starting points, or occasional downhill moves respectively.</p>
+
+        <div class="theory-wrap">
+          <div class="accordion">
+            <div class="accordion-header" onclick="toggleAcc(this)">
+              <span class="acc-label"
+                ><span class="acc-tag">Theory</span> Hill Climbing — Key
+                Concepts</span
+              >
+              <span class="acc-icon"
+                ><svg viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" /></svg
+              ></span>
+            </div>
+            <div class="accordion-body" id="hc-theory">
+              <div class="theory-block">
+                <p>
+                  Hill Climbing is a local search optimisation algorithm that
+                  starts from an initial solution and iteratively moves to the
+                  neighbouring state with the highest objective value,
+                  continuing until no neighbour offers improvement. It belongs
+                  to the family of greedy algorithms because it always commits
+                  to the best immediate move without any lookahead or memory of
+                  previously visited states. The objective function in this
+                  program is <code>f(x) = -x² + 5</code>, a downward-opening
+                  parabola with a single global maximum at x = 0 where f(0) = 5,
+                  making it an ideal and easily verifiable test case. At each
+                  iteration, two candidate neighbours are evaluated —
+                  <code>x - step</code> (left) and <code>x + step</code> (right)
+                  — and the algorithm moves to whichever improves the function
+                  value; if neither does, it concludes that a local optimum has
+                  been reached and terminates early via <code>break</code>. The
+                  step size of 0.1 controls the balance between precision and
+                  speed: a larger step covers the search space faster but may
+                  overshoot the exact peak, while a smaller step gives finer
+                  resolution at the cost of more iterations. A key limitation of
+                  Hill Climbing is that it can permanently get stuck at local
+                  maxima, plateaus, or ridges in more complex multi-modal
+                  functions, since it has no mechanism to escape once no
+                  immediate improvement is visible. In this specific case the
+                  function has only one peak so the algorithm always converges
+                  to the global optimum, but this would not be guaranteed on a
+                  function with multiple local maxima. The near-zero
+                  floating-point check <code>abs(x) &lt; 1e-10</code> handles
+                  the fact that repeated floating-point arithmetic may leave x
+                  as a very small non-zero number rather than exactly 0.0,
+                  snapping it to the true optimum for clean output. Variants
+                  such as Stochastic Hill Climbing, Random-Restart Hill
+                  Climbing, and Simulated Annealing were developed to overcome
+                  the local-maxima problem by introducing randomness, multiple
+                  starting points, or occasional downhill moves respectively.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <div class="divider"></div>
+      <div class="divider"></div>
 
-  <!-- ====== 5. GENETIC ALGORITHM ====== -->
-  <section class="section" id="genetic">
-    <div class="section-header">
-      <span class="section-num">05</span>
-      <h2 class="section-title">Genetic Algorithm <span>— Python</span></h2>
-    </div>
-    <div class="code-card">
-      <div class="code-card-bar">
-        <div class="bar-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
-        <span class="bar-lang">Python</span>
-        <button class="copy-btn" onclick="copyBlock('ga-block','ga-theory',this)">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-          Copy All
-        </button>
-      </div>
-      <pre id="ga-block"><span class="py-kw">import</span> random
+      <!-- ====== 5. GENETIC ALGORITHM ====== -->
+      <section class="section" id="genetic">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2 class="section-title">Genetic Algorithm <span>— Python</span></h2>
+        </div>
+        <div class="code-card">
+          <div class="code-card-bar">
+            <div class="bar-dots">
+              <span class="d1"></span><span class="d2"></span
+              ><span class="d3"></span>
+            </div>
+            <span class="bar-lang">Python</span>
+            <button
+              class="copy-btn"
+              onclick="copyBlock('ga-block', 'ga-theory', this)"
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              Copy All
+            </button>
+          </div>
+          <pre id="ga-block"><span class="py-kw">import</span> random
 
 TARGET = <span class="py-num">20</span>
 
@@ -626,61 +1079,107 @@ population = [random.<span class="py-fn">randint</span>(<span class="py-num">0</
     <span class="py-fn">print</span>(<span class="py-str">"Generation"</span>, generation + <span class="py-num">1</span>, <span class="py-str">"Best ="</span>, parent1)
 
 <span class="py-fn">print</span>(<span class="py-str">"\nBest Solution ="</span>, population[<span class="py-num">0</span>])</pre>
-    </div>
-
-    <div class="theory-wrap">
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAcc(this)">
-          <span class="acc-label"><span class="acc-tag">Theory</span> Genetic Algorithm — Key Concepts</span>
-          <span class="acc-icon"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
         </div>
-        <div class="accordion-body" id="ga-theory">
-          <div class="theory-block">
-            <p>A Genetic Algorithm (GA) is a population-based metaheuristic optimisation technique inspired by Darwinian natural selection, where a population of candidate solutions evolves over successive generations through selection, crossover, and mutation until an optimal or near-optimal solution is found. The algorithm begins by generating an initial population of six random integers in the range 0–30, each representing a candidate solution to the problem of reaching the target value of 20. The fitness function <code>-abs(TARGET - x)</code> scores each individual based on its distance from the target, returning 0 for a perfect match and increasingly negative values for individuals that are further away, giving the selection process a clear directional signal. In each generation, the population is sorted by fitness in descending order and the top two individuals are selected as parents — a strategy known as truncation selection, directly embodying the survival-of-the-fittest principle. Crossover (recombination) then creates a new child by computing the integer average of the two parents: <code>(parent1 + parent2) // 2</code>, which mimics biological gene mixing and tends to produce offspring that inherit the better traits of both parents. Mutation is applied with a 30% probability by randomly nudging the child by ±1; without this step the population would rapidly converge to a narrow region of the search space and lose the diversity needed to explore other areas. Elitism is implicitly enforced by always replacing the lowest-ranked individual with the new child, ensuring the best solutions already found are never discarded and the population quality is monotonically non-decreasing. Unlike Hill Climbing, which operates on a single candidate solution and is prone to getting stuck at local optima, GAs maintain a diverse population throughout, significantly reducing the risk of premature convergence. The three key parameters — population size, mutation rate, and number of generations — control the exploration-exploitation trade-off: larger values improve solution quality at the cost of additional computation time.</p>
+
+        <div class="theory-wrap">
+          <div class="accordion">
+            <div class="accordion-header" onclick="toggleAcc(this)">
+              <span class="acc-label"
+                ><span class="acc-tag">Theory</span> Genetic Algorithm — Key
+                Concepts</span
+              >
+              <span class="acc-icon"
+                ><svg viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" /></svg
+              ></span>
+            </div>
+            <div class="accordion-body" id="ga-theory">
+              <div class="theory-block">
+                <p>
+                  A Genetic Algorithm (GA) is a population-based metaheuristic
+                  optimisation technique inspired by Darwinian natural
+                  selection, where a population of candidate solutions evolves
+                  over successive generations through selection, crossover, and
+                  mutation until an optimal or near-optimal solution is found.
+                  The algorithm begins by generating an initial population of
+                  six random integers in the range 0–30, each representing a
+                  candidate solution to the problem of reaching the target value
+                  of 20. The fitness function
+                  <code>-abs(TARGET - x)</code> scores each individual based on
+                  its distance from the target, returning 0 for a perfect match
+                  and increasingly negative values for individuals that are
+                  further away, giving the selection process a clear directional
+                  signal. In each generation, the population is sorted by
+                  fitness in descending order and the top two individuals are
+                  selected as parents — a strategy known as truncation
+                  selection, directly embodying the survival-of-the-fittest
+                  principle. Crossover (recombination) then creates a new child
+                  by computing the integer average of the two parents:
+                  <code>(parent1 + parent2) // 2</code>, which mimics biological
+                  gene mixing and tends to produce offspring that inherit the
+                  better traits of both parents. Mutation is applied with a 30%
+                  probability by randomly nudging the child by ±1; without this
+                  step the population would rapidly converge to a narrow region
+                  of the search space and lose the diversity needed to explore
+                  other areas. Elitism is implicitly enforced by always
+                  replacing the lowest-ranked individual with the new child,
+                  ensuring the best solutions already found are never discarded
+                  and the population quality is monotonically non-decreasing.
+                  Unlike Hill Climbing, which operates on a single candidate
+                  solution and is prone to getting stuck at local optima, GAs
+                  maintain a diverse population throughout, significantly
+                  reducing the risk of premature convergence. The three key
+                  parameters — population size, mutation rate, and number of
+                  generations — control the exploration-exploitation trade-off:
+                  larger values improve solution quality at the cost of
+                  additional computation time.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    </main>
 
-</main>
+    <footer>
+      <span style="color: var(--accent)">// EXP 02</span> &nbsp;·&nbsp; AI Lab
+      &nbsp;·&nbsp; Prolog · Python
+    </footer>
 
-<footer>
-  <span style="color:var(--accent)">// EXP 02</span> &nbsp;·&nbsp; AI Lab &nbsp;·&nbsp; Prolog · Python
-</footer>
+    <script>
+      function toggleAcc(header) {
+        const body = header.nextElementSibling;
+        const isOpen = header.classList.contains("open");
+        header.classList.toggle("open", !isOpen);
+        body.classList.toggle("open", !isOpen);
+      }
 
-<script>
-  function toggleAcc(header) {
-    const body = header.nextElementSibling;
-    const isOpen = header.classList.contains('open');
-    header.classList.toggle('open', !isOpen);
-    body.classList.toggle('open', !isOpen);
-  }
+      function getPlainText(id) {
+        const el = document.getElementById(id);
+        return el ? el.innerText || el.textContent : "";
+      }
 
-  function getPlainText(id) {
-    const el = document.getElementById(id);
-    return el ? (el.innerText || el.textContent) : '';
-  }
+      function getTheoryText(theoryId) {
+        const el = document.getElementById(theoryId);
+        if (!el) return "";
+        const p = el.querySelector(".theory-block p");
+        return p
+          ? "\n\n--- THEORY ---\n\n" + (p.innerText || p.textContent).trim()
+          : "";
+      }
 
-  function getTheoryText(theoryId) {
-    const el = document.getElementById(theoryId);
-    if (!el) return '';
-    const p = el.querySelector('.theory-block p');
-    return p ? '\n\n--- THEORY ---\n\n' + (p.innerText || p.textContent).trim() : '';
-  }
-
-  function copyBlock(codeId, theoryId, btn) {
-    const code = getPlainText(codeId);
-    const theory = getTheoryText(theoryId);
-    navigator.clipboard.writeText(code + theory).then(() => {
-      btn.classList.add('copied');
-      btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
-      setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy All`;
-      }, 2000);
-    });
-  }
-</script>
-</body>
+      function copyBlock(codeId, theoryId, btn) {
+        const code = getPlainText(codeId);
+        const theory = getTheoryText(theoryId);
+        navigator.clipboard.writeText(code + theory).then(() => {
+          btn.classList.add("copied");
+          btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+          setTimeout(() => {
+            btn.classList.remove("copied");
+            btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy All`;
+          }, 2000);
+        });
+      }
+    </script>
+  </body>
 </html>
