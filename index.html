@@ -98,10 +98,6 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="page">
-    <h1>ESP32 IoT Experiments</h1>
-    <p>6 experiments — tap an experiment to view its code, or copy it straight from the header.</p>
-  </header>
 
   <div class="toolbar">
     <button type="button" id="expandAll">Expand all</button>
@@ -468,7 +464,7 @@ void loop() {
           <span class="badge extra">Extra</span>
           <span class="exp-titles">
             <span class="exp-name" style="display:block">ThingSpeak Ultrasonic</span>
-            <span class="exp-sub" style="display:block">Distance upload every 15 seconds</span>
+            <span class="exp-sub" style="display:block">Distance upload every 3 seconds</span>
           </span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
@@ -504,13 +500,13 @@ void loop() {
     int status = ThingSpeak.writeField(channelNumber, 1, distance, writeAPIKey);
     Serial.println(status == 200 ? "Upload Successful" : "Upload Failed");
   } else { Serial.println("Invalid Distance!"); }
-  delay(15000);
+  delay(3000);
 }</code></pre></div>
     </section>
 
   </div>
 
-  <footer>Before uploading, replace the Wi-Fi password and API keys / tokens in each sketch with your own.</footer>
+  
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">Copied!</div>
